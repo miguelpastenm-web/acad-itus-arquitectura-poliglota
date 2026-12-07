@@ -1,0 +1,60 @@
+
+SQL*Plus: Release 21.0.0.0.0 - Production on Sat Nov 14 04:15:51 2026
+Version 21.3.0.0.0
+
+Copyright (c) 1982, 2021, Oracle.  All rights reserved.
+
+Last Successful login time: Sat Nov 14 2026 04:15:51 +00:00
+
+Connected to:
+Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0
+
+SQL> SQL> SET SERVEROUTPUT ON
+SQL> SET LINESIZE 200
+SQL> -- (c) prc_cierre_semestral
+SQL> SELECT COUNT(*) AS notas_null_2026_1_antes FROM inscripcion i JOIN seccion s ON s.id_seccion=i.id_seccion WHERE i.nota_final IS NULL AND s.periodo_academico='2026-1';
+
+NOTAS_NULL_2026_1_ANTES
+-----------------------
+		    450
+
+SQL> SELECT COUNT(*) AS filas_auditoria_antes FROM auditoria_inscripcion;
+
+FILAS_AUDITORIA_ANTES
+---------------------
+		    0
+
+SQL> EXEC pkg_gestion_inscripciones.prc_cierre_semestral;
+>>> Cierre semestral completado.
+Notas regularizadas a 1.0: 450
+
+PL/SQL procedure successfully completed.
+
+SQL> SELECT COUNT(*) AS notas_null_2026_1_despues FROM inscripcion i JOIN seccion s ON s.id_seccion=i.id_seccion WHERE i.nota_final IS NULL AND s.periodo_academico='2026-1';
+
+NOTAS_NULL_2026_1_DESPUES
+-------------------------
+			0
+
+SQL> SELECT COUNT(*) AS notas_igual_1_0 FROM inscripcion WHERE nota_final = 1.0;
+
+NOTAS_IGUAL_1_0
+---------------
+	    450
+
+SQL> SELECT COUNT(*) AS filas_auditoria_despues FROM auditoria_inscripcion;
+
+FILAS_AUDITORIA_DESPUES
+-----------------------
+		      1
+
+SQL> SELECT operacion_dml, tabla_afectada, usuario_db FROM auditoria_inscripcion;
+
+OPERACION_DML	     TABLA_AFECTADA		    USUARIO_DB
+-------------------- ------------------------------ ------------------------------
+UPDATE		     INSCRIPCION		    USER_UNIVERSIDAD
+
+SQL> EXIT
+Disconnected from Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0

@@ -1,0 +1,44 @@
+
+SQL*Plus: Release 21.0.0.0.0 - Production on Sat Nov 14 04:50:38 2026
+Version 21.3.0.0.0
+
+Copyright (c) 1982, 2021, Oracle.  All rights reserved.
+
+Last Successful login time: Sat Nov 14 2026 04:23:17 +00:00
+
+Connected to:
+Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0
+
+SQL> SQL> SQL> 
+Session altered.
+
+CREATE TABLE prerrequisito (
+             *
+ERROR at line 1:
+ORA-00955: name is already used by an existing object
+
+
+INSERT INTO prerrequisito (id_asignatura, id_asignatura_req)
+*
+ERROR at line 1:
+ORA-00001: unique constraint (USER_UNIVERSIDAD.PK_PRERREQUISITO) violated
+
+
+
+Commit complete.
+
+CREATE TABLE bitacora_errores (
+             *
+ERROR at line 1:
+ORA-00955: name is already used by an existing object
+
+
+
+Table altered.
+
+
+Table altered.
+
+SQL> Disconnected from Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0

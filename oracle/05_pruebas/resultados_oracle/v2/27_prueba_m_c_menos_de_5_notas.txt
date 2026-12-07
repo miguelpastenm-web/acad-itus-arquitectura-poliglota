@@ -1,0 +1,59 @@
+
+SQL*Plus: Release 21.0.0.0.0 - Production on Sat Nov 14 16:05:30 2026
+Version 21.3.0.0.0
+
+Copyright (c) 1982, 2021, Oracle.  All rights reserved.
+
+Last Successful login time: Sat Nov 14 2026 16:05:23 +00:00
+
+Connected to:
+Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0
+
+SQL> SQL> SQL> SQL> 
+INSCRITOS_SECCION_1 CON_NOTA_ANTES
+------------------- --------------
+		 30		27
+
+SQL> 
+ID_INSCRIPCION RUN_ESTUDIANTE NOTA_FINAL
+-------------- -------------- ----------
+	  3032	     23932012	     6.6
+	  1664	     21212124	     6.4
+	  2791	     25846281	     6.4
+
+SQL> 
+27 rows updated.
+
+SQL> 
+CON_NOTA_EN_SESION
+------------------
+		 3
+
+SQL> SQL> SQL>  68  old   2:     v_id_seccion_ingresada NUMBER := &id_seccion; -- ID de la sección a consultar
+new   2:     v_id_seccion_ingresada NUMBER := 1; -- ID de la sección a consultar
+======================================================================
+TOP 5 ALUMNOS - SECCIÓN: MAT1101-01 (Cálculo Diferencial)
+======================================================================
+Puesto 1: RUN 23932012 - Javier Ignacio Campos | Nota: 6.6
+Puesto 2: RUN 25846281 - Constanza Emilia Castillo | Nota: 6.4
+Puesto 3: RUN 21212124 - Andrés Antonio Fuenzalida | Nota: 6.4
+----------------------------------------------------------------------
+RUNs almacenados en memoria (VARRAY):
+v_top5_run(1) => 23932012
+v_top5_run(2) => 25846281
+v_top5_run(3) => 21212124
+======================================================================
+
+PL/SQL procedure successfully completed.
+
+SQL> SQL> 
+Rollback complete.
+
+SQL> 
+CON_NOTA_TRAS_ROLLBACK
+----------------------
+		    27
+
+SQL> Disconnected from Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0

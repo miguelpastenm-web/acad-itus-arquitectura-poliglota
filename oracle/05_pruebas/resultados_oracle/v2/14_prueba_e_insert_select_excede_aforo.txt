@@ -1,0 +1,70 @@
+
+SQL*Plus: Release 21.0.0.0.0 - Production on Sat Nov 14 04:55:07 2026
+Version 21.3.0.0.0
+
+Copyright (c) 1982, 2021, Oracle.  All rights reserved.
+
+Last Successful login time: Sat Nov 14 2026 04:55:07 +00:00
+
+Connected to:
+Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0
+
+SQL> SQL> SET SERVEROUTPUT ON
+SQL> SET LINESIZE 200
+SQL> SET PAGESIZE 100
+SQL> COLUMN object_name FORMAT A30
+SQL> COLUMN trigger_name FORMAT A28
+SQL> COLUMN table_name FORMAT A20
+SQL> COLUMN constraint_name FORMAT A26
+SQL> COLUMN r_constraint_name FORMAT A26
+SQL> COLUMN column_name FORMAT A22
+SQL> COLUMN triggering_event FORMAT A28
+SQL> -- (e) INSERT ... SELECT de 3 estudiantes distintos en la seccion 5 (cupo 30, 29 inscritos: 1 vacante)
+SQL> SELECT COUNT(*) AS total_antes FROM inscripcion;
+
+TOTAL_ANTES
+-----------
+       4500
+
+SQL> SELECT COUNT(*) AS seccion5_antes FROM inscripcion WHERE id_seccion = 5;
+
+SECCION5_ANTES
+--------------
+	    29
+
+SQL> INSERT INTO inscripcion (run_estudiante, id_seccion)
+  2  SELECT run_estudiante, 5 FROM (SELECT run_estudiante FROM estudiante WHERE run_estudiante NOT IN (SELECT run_estudiante FROM inscripcion WHERE id_seccion = 5) ORDER BY run_estudiante) WHERE ROWNUM <= 3;
+INSERT INTO inscripcion (run_estudiante, id_seccion)
+                                  *
+ERROR at line 1:
+ORA-20001: Aforo superado: la seccion 5 no cuenta con vacantes disponibles.
+ORA-06512: at "USER_UNIVERSIDAD.TRG_VALIDAR_INSCRIPCION", line 43
+ORA-04088: error during execution of trigger 'USER_UNIVERSIDAD.TRG_VALIDAR_INSCRIPCION'
+
+
+SQL> SELECT COUNT(*) AS total_despues FROM inscripcion;
+
+TOTAL_DESPUES
+-------------
+	 4500
+
+SQL> SELECT COUNT(*) AS seccion5_despues FROM inscripcion WHERE id_seccion = 5;
+
+SECCION5_DESPUES
+----------------
+	      29
+
+SQL> ROLLBACK;
+
+Rollback complete.
+
+SQL> SELECT COUNT(*) AS total_tras_rollback FROM inscripcion;
+
+TOTAL_TRAS_ROLLBACK
+-------------------
+	       4500
+
+SQL> EXIT
+Disconnected from Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0

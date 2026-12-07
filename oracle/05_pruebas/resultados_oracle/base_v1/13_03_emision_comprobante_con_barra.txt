@@ -1,0 +1,63 @@
+
+SQL*Plus: Release 21.0.0.0.0 - Production on Sat Nov 14 04:22:04 2026
+Version 21.3.0.0.0
+
+Copyright (c) 1982, 2021, Oracle.  All rights reserved.
+
+Last Successful login time: Sat Nov 14 2026 04:21:58 +00:00
+
+Connected to:
+Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0
+
+SQL> SQL> SQL>  98  old   2:     v_run_ingresado  NUMBER := &run_estudiante; -- Ej: 11111111, 22222222, 16161616, 20007391
+new   2:     v_run_ingresado  NUMBER := 20007391; -- Ej: 11111111, 22222222, 16161616, 20007391
+======================================================================
+ITUS - COMPROBANTE OFICIAL DE TOMA DE RAMOS (2026-1)
+Estudiante: Catalina Belén González Ortega | RUN: 20007391
+Carrera   : Ingeniería Civil Informática
+======================================================================
+
+[CON4301] Planificación y Gestión Tributaria Empresarial (Sección: CON4301-01)
+Docente: Juan Alberto González | Sala: AUD-01
+Horarios:
+- Lunes de 14:00 a 15:20
+- Lunes de 15:30 a 16:50
+- Miércoles de 14:00 a 15:20
+
+[INF4201] Redes de Comunicación y Protocolos (Sección: INF4201-01)
+Docente: Luis Felipe Sepúlveda | Sala: C-201
+Horarios:
+- Martes de 08:00 a 09:20
+- Martes de 18:30 a 19:50
+- Jueves de 18:30 a 19:50
+
+[MEC1101] Estática y Dinámica de Cuerpos Rígidos (Sección: MEC1101-01)
+Docente: Roberto Alicia Herrera | Sala: D-101
+Horarios:
+- Martes de 17:00 a 18:20
+- Viernes de 17:00 a 18:20
+- Viernes de 18:30 a 19:50
+
+[MED2101] Fisiología Humana de Sistemas (Sección: MED2101-01)
+Docente: Marcela Beatriz Vergara | Sala: A-101
+Horarios:
+- Lunes de 12:30 a 13:50
+- Jueves de 12:30 a 13:50
+- Jueves de 14:00 a 15:20
+
+[MKT2101] Marketing Estratégico y Comportamiento del Consumidor (Sección:
+MKT2101-01)
+Docente: Carlos Soledad Díaz | Sala: D-102
+Horarios:
+- Miércoles de 15:30 a 16:50
+- Miércoles de 17:00 a 18:20
+- Viernes de 15:30 a 16:50
+----------------------------------------------------------------------
+Total de asignaturas confirmadas : 5
+Total de módulos de clase semanales : 15
+
+PL/SQL procedure successfully completed.
+
+SQL> Disconnected from Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0

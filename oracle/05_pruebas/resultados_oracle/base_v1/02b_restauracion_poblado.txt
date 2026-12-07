@@ -1,0 +1,110 @@
+
+SQL*Plus: Release 21.0.0.0.0 - Production on Sat Nov 14 04:20:32 2026
+Version 21.3.0.0.0
+
+Copyright (c) 1982, 2021, Oracle.  All rights reserved.
+
+Last Successful login time: Sat Nov 14 2026 04:15:51 +00:00
+
+Connected to:
+Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0
+
+SQL> SQL> SQL> 
+Table dropped.
+
+
+Table dropped.
+
+
+Table dropped.
+
+
+Table dropped.
+
+
+Table dropped.
+
+
+Table dropped.
+
+
+Table dropped.
+
+
+Table dropped.
+
+
+Table dropped.
+
+
+Table dropped.
+
+
+Recyclebin purged.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+15 rows created.
+
+
+120 rows created.
+
+
+12 rows created.
+
+
+60 rows created.
+
+
+1000 rows created.
+
+
+600 rows created.
+
+
+8 rows created.
+
+
+150 rows created.
+
+
+400 rows created.
+
+
+4500 rows created.
+
+
+Commit complete.
+
+SQL> Disconnected from Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0

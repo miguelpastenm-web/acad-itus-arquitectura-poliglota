@@ -1,0 +1,52 @@
+
+SQL*Plus: Release 21.0.0.0.0 - Production on Sat Nov 14 04:55:07 2026
+Version 21.3.0.0.0
+
+Copyright (c) 1982, 2021, Oracle.  All rights reserved.
+
+Last Successful login time: Sat Nov 14 2026 04:55:07 +00:00
+
+Connected to:
+Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0
+
+SQL> SQL> SET SERVEROUTPUT ON
+SQL> SET LINESIZE 200
+SQL> SET PAGESIZE 100
+SQL> COLUMN object_name FORMAT A30
+SQL> COLUMN trigger_name FORMAT A28
+SQL> COLUMN table_name FORMAT A20
+SQL> COLUMN constraint_name FORMAT A26
+SQL> COLUMN r_constraint_name FORMAT A26
+SQL> COLUMN column_name FORMAT A22
+SQL> COLUMN triggering_event FORMAT A28
+SQL> -- (f) 2 filas del mismo estudiante en secciones que chocan entre si (2 y 82 comparten 3-7, 3-8, 5-7); ambas con vacantes y sin choque con sus ramos actuales
+SQL> SELECT COUNT(*) AS total_antes FROM inscripcion;
+
+TOTAL_ANTES
+-----------
+       4500
+
+SQL> INSERT INTO inscripcion (run_estudiante, id_seccion)
+  2  SELECT 20014782, id_seccion FROM seccion WHERE id_seccion IN (2, 82);
+INSERT INTO inscripcion (run_estudiante, id_seccion)
+                                  *
+ERROR at line 1:
+ORA-20002: Conflicto de horario: el estudiante RUN 20014782 ya tiene clases en ese bloque.
+ORA-06512: at "USER_UNIVERSIDAD.TRG_VALIDAR_INSCRIPCION", line 68
+ORA-04088: error during execution of trigger 'USER_UNIVERSIDAD.TRG_VALIDAR_INSCRIPCION'
+
+
+SQL> SELECT COUNT(*) AS total_despues FROM inscripcion;
+
+TOTAL_DESPUES
+-------------
+	 4500
+
+SQL> ROLLBACK;
+
+Rollback complete.
+
+SQL> EXIT
+Disconnected from Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0

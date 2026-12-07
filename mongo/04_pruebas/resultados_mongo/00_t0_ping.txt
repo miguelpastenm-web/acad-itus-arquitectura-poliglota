@@ -1,0 +1,5 @@
+$ mongosh --eval "db.runCommand({ping:1})"
+{
+  ok: 1
+}
+8.3.13

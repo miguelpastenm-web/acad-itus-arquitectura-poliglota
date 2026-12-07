@@ -1,0 +1,44 @@
+
+SQL*Plus: Release 21.0.0.0.0 - Production on Sat Nov 14 04:15:51 2026
+Version 21.3.0.0.0
+
+Copyright (c) 1982, 2021, Oracle.  All rights reserved.
+
+Last Successful login time: Sat Nov 14 2026 04:15:51 +00:00
+
+Connected to:
+Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0
+
+SQL> SQL> SET SERVEROUTPUT ON
+SQL> SET LINESIZE 200
+SQL> -- (b) INSERT ... SELECT multifila sobre inscripcion con el trigger de fila trg_validar_inscripcion
+SQL> SELECT COUNT(*) AS total_antes FROM inscripcion;
+
+TOTAL_ANTES
+-----------
+       4500
+
+SQL> INSERT INTO inscripcion (run_estudiante, id_seccion)
+  2  SELECT 20014782, id_seccion FROM seccion WHERE id_seccion IN (10, 20, 52);
+INSERT INTO inscripcion (run_estudiante, id_seccion)
+                                  *
+ERROR at line 1:
+ORA-20001: Aforo superado: la seccion 10 no cuenta con vacantes disponibles.
+ORA-06512: at "USER_UNIVERSIDAD.TRG_VALIDAR_INSCRIPCION", line 8
+ORA-04088: error during execution of trigger 'USER_UNIVERSIDAD.TRG_VALIDAR_INSCRIPCION'
+
+
+SQL> SELECT COUNT(*) AS total_despues FROM inscripcion;
+
+TOTAL_DESPUES
+-------------
+	 4500
+
+SQL> ROLLBACK;
+
+Rollback complete.
+
+SQL> EXIT
+Disconnected from Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0

@@ -1,0 +1,35 @@
+
+SQL*Plus: Release 21.0.0.0.0 - Production on Sat Nov 14 04:55:08 2026
+Version 21.3.0.0.0
+
+Copyright (c) 1982, 2021, Oracle.  All rights reserved.
+
+Last Successful login time: Sat Nov 14 2026 04:55:08 +00:00
+
+Connected to:
+Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0
+
+SQL> SQL> SQL>  68  old   2:     v_id_seccion_ingresada NUMBER := &id_seccion; -- ID de la sección a consultar
+new   2:     v_id_seccion_ingresada NUMBER := 28; -- ID de la sección a consultar
+======================================================================
+TOP 5 ALUMNOS - SECCIÓN: ELE2101-01 (Sistemas Digitales y Microcontroladores)
+======================================================================
+Puesto 1: RUN 20923875 - Valentina Andrea Cáceres | Nota: 6.7
+Puesto 2: RUN 25558032 - Nicolás Rodrigo Sanhueza | Nota: 6.7
+Puesto 3: RUN 22838144 - Matías Mauricio Molina | Nota: 6.5
+Puesto 4: RUN 24752413 - Laura Valentina Hernández | Nota: 6.3
+Puesto 5: RUN 20118256 - Tomás Maximiliano Soto | Nota: 6.3
+----------------------------------------------------------------------
+RUNs almacenados en memoria (VARRAY):
+v_top5_run(1) => 20923875
+v_top5_run(2) => 25558032
+v_top5_run(3) => 22838144
+v_top5_run(4) => 24752413
+v_top5_run(5) => 20118256
+======================================================================
+
+PL/SQL procedure successfully completed.
+
+SQL> Disconnected from Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0
