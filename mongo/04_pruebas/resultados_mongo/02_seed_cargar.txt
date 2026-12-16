@@ -1,5 +1,5 @@
 Documentos en el archivo semilla: 1000
-Documentos de semilla previos borrados: 1000
+Documentos de semilla previos borrados: 0
 Insertados: 1000
 --- Conteos finales ---
 estudiantes: 1000 (de la semilla) / 1000 (total en la coleccion)

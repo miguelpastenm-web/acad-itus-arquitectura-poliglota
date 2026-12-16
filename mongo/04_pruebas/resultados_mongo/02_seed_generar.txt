@@ -26,6 +26,6 @@
 [OK ] cruce: sigla/asignatura/carrera embebidas == catalogo parseado del SQL
 
 Resumen: estudiantes=1000 inscripciones=4500 notas_null=450 notas_con_valor=4050 carreras=15 asignaturas=120 secciones=150
-Escrito: mongo/02_datos/data/estudiantes.json
+Escrito: /home/user/acad-itus-base-de-datos/mongo/02_datos/data/estudiantes.json
 
 Todas las verificaciones pasaron.

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Reconstruye TODO el esquema Oracle desde cero (version v2) y guarda cada salida
 # cruda en 05_pruebas/resultados_oracle/v2/. No modifica ningun .sql.
-# Requiere el contenedor itus-oracle arriba con ESTA carpeta oracle/ montada en
-# /scripts (solo lectura): -v "<ruta-a>/Proyecto_TallerBD/oracle:/scripts:ro"
+# Requiere el contenedor itus-oracle arriba (docker compose up -d) con la carpeta oracle/ montada en
+# /scripts en solo lectura; docker-compose.yml ya lo hace.
 #
 # Orden: 01 (SYSTEM en XEPDB1; hace DROP USER ... CASCADE) -> 02 -> 05
 #        -> pkg_gestion_inscripciones_v2 -> pkg_reportes_academicos_informe2

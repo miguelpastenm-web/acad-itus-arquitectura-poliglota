@@ -1,0 +1,39 @@
+# Levanta las dos bases del proyecto ITUS para revisarlas en local.
+#   docker compose up -d        (la primera vez descarga las imagenes)
+#   ./levantar.sh               (espera a que esten listas y carga esquema + datos)
+# Clave de SYSTEM en Oracle: variable ORACLE_ADMIN_PWD (ver .env.example).
+services:
+  oracle:
+    image: gvenzl/oracle-xe:21-slim-faststart
+    container_name: itus-oracle
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_ADMIN_PWD:-CambiaEstaClaveSystem1}
+      NLS_LANG: .AL32UTF8
+    ports:
+      - "127.0.0.1:1521:1521"
+    volumes:
+      - ./oracle:/scripts:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  mongo:
+    image: mongo:8
+    container_name: itus-mongo
+    working_dir: /repo
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - ./mongo:/repo/mongo:ro
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ping:1}).ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mongo_data:

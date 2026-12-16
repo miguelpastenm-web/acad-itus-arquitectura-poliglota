@@ -27,15 +27,15 @@ estudiantes: 1000 | notas null 2026-1: 450
 {
   acknowledged: true,
   insertedIds: {
-    '0': ObjectId('6af3b652e3ade0b97d14468c'),
-    '1': ObjectId('6af3b652e3ade0b97d14468d')
+    '0': ObjectId('6b2226ebaf6eb47d73eda336'),
+    '1': ObjectId('6b2226ebaf6eb47d73eda337')
   }
 }
 Verificacion manual de referencias -> RUN 99999999 existe: true | seccion 7 aparece en inscripciones de 30 estudiantes
 -> insertOne rechazo simulado ORA-20001 en bitacora_errores
 {
   acknowledged: true,
-  insertedId: ObjectId('6af3b652e3ade0b97d14468e')
+  insertedId: ObjectId('6b2226ebaf6eb47d73eda338')
 }
 
 === 2. READ ===
@@ -246,7 +246,7 @@ Verificacion manual de referencias -> RUN 99999999 existe: true | seccion 7 apar
       asignatura: 'Electromagnetismo y Óptica',
       nota: 5.5,
       estado: 'CONFIRMADA',
-      fechaInscripcion: ISODate('2026-11-11T00:26:58.041Z')
+      fechaInscripcion: ISODate('2026-12-16T05:51:39.382Z')
     }
   ]
 }
@@ -305,7 +305,7 @@ matchedCount 0 NO es un error: el servidor respondio acknowledged:true; simpleme
       asignatura: 'Electromagnetismo y Óptica',
       nota: 5.5,
       estado: 'ANULADA',
-      fechaInscripcion: ISODate('2026-11-11T00:26:58.041Z')
+      fechaInscripcion: ISODate('2026-12-16T05:51:39.382Z')
     }
   ]
 }
