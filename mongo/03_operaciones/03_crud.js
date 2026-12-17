@@ -1,6 +1,6 @@
 // =============================================================================
 // 03_crud.js - CRUD sobre itus_nosql con respuestas reales del servidor
-// Requiere la semilla recien cargada (02_seed_cargar.js): el cierre semestral
+// Requiere la semilla recien cargada (sincronizacion/oracle_a_mongo.sh): el cierre semestral
 // modifica notas de la semilla, por eso el script lo comprueba al inicio.
 // Repetible: limpia SOLO sus documentos de prueba, con filtros acotados:
 //   estudiantes._id = "99999999" | auditoria.usuarioDb = "TEST_ITUS" |
@@ -30,7 +30,7 @@ const contarNotasNull = () => {
 titulo("0. Estado inicial y limpieza de documentos de prueba propios");
 print("estudiantes: " + db.estudiantes.countDocuments({}) + " | notas null 2026-1: " + contarNotasNull());
 if (db.estudiantes.countDocuments({}) < 1000 || contarNotasNull() !== 450) {
-  throw new Error("La semilla no esta en su estado original. Ejecuta antes mongo/02_seed_cargar.js");
+  throw new Error("La semilla no esta en su estado original. Ejecuta antes sincronizacion/oracle_a_mongo.sh");
 }
 mostrar("limpieza estudiantes de prueba", db.estudiantes.deleteMany({ _id: RUN_TEST }));
 mostrar("limpieza auditoria de prueba", db.auditoria_inscripcion.deleteMany({ usuarioDb: USR_TEST }));
@@ -42,8 +42,8 @@ mostrar("insertOne estudiante nuevo (inscripciones vacias)", db.estudiantes.inse
   _id: RUN_TEST,
   dv: "9",   // modulo 11 de 99999999
   nombres: "Estudiante Prueba",
-  apellidoPaterno: "Informe",
-  apellidoMaterno: "Tres",
+  apellidoPaterno: "Demo",
+  apellidoMaterno: "Itus",
   fechaNacimiento: new Date("2005-05-20T00:00:00Z"),
   carrera: { idCarrera: 100, nombre: "Ingeniería Civil Informática" },
   inscripciones: []
@@ -132,9 +132,9 @@ print("\n-- Cierre semestral (equivale a pkg_gestion_inscripciones.prc_cierre_se
 const previo = contarNotasNull();
 print("conteo previo de notas null en 2026-1: " + previo);
 const cierre = db.estudiantes.updateMany(
-  { inscripciones: { $elemMatch: { nota: null, periodo: "2026-1" } } },
+  { inscripciones: { $elemMatch: { nota: null, periodo: "2026-1", estado: { $ne: "ANULADA" } } } },
   { $set: { "inscripciones.$[i].nota": 1.0 } },
-  { arrayFilters: [{ "i.nota": null, "i.periodo": "2026-1" }] }
+  { arrayFilters: [{ "i.nota": null, "i.periodo": "2026-1", "i.estado": { $ne: "ANULADA" } }] }
 );
 mostrar("updateMany + arrayFilters", cierre);
 print("conteo posterior de notas null en 2026-1: " + contarNotasNull());
@@ -142,9 +142,9 @@ print("(matchedCount/modifiedCount cuentan DOCUMENTOS estudiante, no inscripcion
 
 print("\n-- Prueba sin coincidencias --");
 mostrar("repetir el cierre: ya no queda ninguna nota null", db.estudiantes.updateMany(
-  { inscripciones: { $elemMatch: { nota: null, periodo: "2026-1" } } },
+  { inscripciones: { $elemMatch: { nota: null, periodo: "2026-1", estado: { $ne: "ANULADA" } } } },
   { $set: { "inscripciones.$[i].nota": 1.0 } },
-  { arrayFilters: [{ "i.nota": null, "i.periodo": "2026-1" }] }
+  { arrayFilters: [{ "i.nota": null, "i.periodo": "2026-1", "i.estado": { $ne: "ANULADA" } }] }
 ));
 mostrar("updateOne sobre un _id inexistente", db.estudiantes.updateOne(
   { _id: "00000000" }, { $set: { nombres: "No Existe" } }

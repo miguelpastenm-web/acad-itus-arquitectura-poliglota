@@ -1,5 +1,5 @@
 // =============================================================================
-// 04_validacion.js - pruebas del $jsonSchema (estilo Guia 2)
+// 04_validacion.js - pruebas del $jsonSchema
 // Negativas: deben fallar con "Document failed validation".
 // Positiva: debe insertarse; se borra al final (filtro por _id propio).
 // Uso (desde la raiz): mongosh --quiet mongodb://127.0.0.1:27017 mongo/04_validacion.js

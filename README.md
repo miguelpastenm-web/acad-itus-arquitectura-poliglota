@@ -1,55 +1,53 @@
-# ITUS · Sistema de gestión académica (base de datos)
+# ITUS · Persistencia políglota con Oracle y MongoDB
 
-Proyecto universitario de bases de datos.
+Sistema de gestión académica de una institución ficticia (ITUS): estudiantes, asignaturas, secciones, horarios e inscripciones. Va desde las necesidades del negocio hasta dos bases de datos conectadas, cada una con su función.
 
-**Equipo:** Ariel Catalán y Miguel Pasten
+```mermaid
+flowchart LR
+    A[Toma de ramos] -->|transacciones| O[(Oracle<br/>fuente de verdad)]
+    O -->|sincronización| M[(MongoDB<br/>copia de lectura)]
+    M -->|un documento| C[Cartola del estudiante]
+    O -->|PL/SQL| R[Reportes, auditoría<br/>y bitácora]
+```
 
-Gestiona estudiantes, asignaturas, secciones, horarios e inscripciones. **Oracle** lleva el núcleo transaccional y **MongoDB** atiende las lecturas del historial académico, la auditoría y la bitácora.
+## Qué demuestra
 
-## Qué incluye
+- **Modelado:** 13 tablas en tercera forma normal y un modelo documental derivado de ellas.
+- **Reglas en la base de datos:** aforo y choques de horario con un *compound trigger*, resistente a dos sesiones que pelean el último cupo.
+- **PL/SQL:** packages, cursores, `RECORD`, `VARRAY`, excepciones y transacción autónoma.
+- **MongoDB:** `$jsonSchema`, índices medidos con `explain` y CRUD.
+- **Arquitectura:** sincronización de Oracle a MongoDB, repetible.
 
-| Carpeta | Contenido |
-|---|---|
-| [`oracle/`](oracle/) | Modelo relacional, poblado, paquetes PL/SQL, compound trigger y pruebas |
-| [`mongo/`](mongo/) | Colecciones con `$jsonSchema`, índices, carga de datos, CRUD y validación |
+## Documentación
 
-## Lo más interesante
+1. [Requerimientos](docs/01_requerimientos.md)
+2. [Modelo de datos y normalización](docs/02_modelo_de_datos.md)
+3. [Arquitectura políglota](docs/03_arquitectura_poliglota.md)
+4. [Errores corregidos, límites y próximos pasos](docs/04_evolucion.md)
 
-- **Compound trigger** que valida cupos y choques de horario en cargas masivas y resuelve el error de tabla mutante `ORA-04091`. Ver [análisis y pruebas de Oracle](oracle/ANALISIS_Y_PRUEBAS_ORACLE.md).
-- **Modelo documental** con inscripciones embebidas e índices medidos con `explain`. Ver [análisis y pruebas de MongoDB](mongo/ANALISIS_Y_PRUEBAS_MONGO.md).
+## Cómo levantarlo
 
-## Cómo levantarlo con Docker
-
-Requiere Docker con Compose. No hace falta instalar Oracle ni MongoDB: se usan las imágenes `gvenzl/oracle-xe:21-slim-faststart` (Oracle Database 21c XE) y `mongo:8`.
+Requiere Docker con Compose.
 
 ```bash
-cp .env.example .env      # cambia la clave de SYSTEM si quieres
+cp .env.example .env
 ./levantar.sh
 ```
 
-`levantar.sh` hace todo en orden:
+`levantar.sh` inicia Oracle XE 21c y MongoDB 8, construye el esquema, carga los datos, sincroniza y ejecuta las pruebas de MongoDB.
 
-1. Levanta los contenedores `itus-oracle` y `itus-mongo` con `docker compose up -d`.
-2. Espera a que ambos estén listos.
-3. Ejecuta `oracle/run_oracle_all.sh`, que crea el usuario `USER_UNIVERSIDAD`, las tablas, el poblado (1000 estudiantes y 4500 inscripciones), la ampliación y los paquetes PL/SQL.
-4. Ejecuta `mongo/run_all.sh`, que crea las colecciones con su validación e índices, carga los 1000 estudiantes y corre las pruebas CRUD y de validación.
+Para comprobar las reglas de Oracle:
 
-Se puede repetir las veces que quieras, porque recrea todo desde cero. La primera vez, Oracle avisa `ORA-01918` porque intenta borrar un usuario que todavía no existe. Es esperado.
+```bash
+printf '@/scripts/pruebas/reglas.sql\nEXIT\n' | docker exec -i itus-oracle sqlplus -S -L 'USER_UNIVERSIDAD/CambiaEstaClave1*@//localhost:1521/XEPDB1'
+oracle/pruebas/concurrencia.sh
+```
 
-Para conectarte a la base después:
-
-| Base | Conexión |
-|---|---|
-| Oracle | `localhost:1521/XEPDB1`, usuario `USER_UNIVERSIDAD`, clave en `oracle/02_creacion_y_poblado/01_CREACION_USUARIO.sql` |
-| MongoDB | `mongodb://127.0.0.1:27017`, base `itus_nosql` |
-
-Sirve cualquier cliente, como SQL Developer, DBeaver o MongoDB Compass. Para apagar todo, usa `docker compose down`, o `docker compose down -v` si también quieres borrar los datos de MongoDB.
-
-Las claves de este repositorio son de ejemplo. Cámbialas si vas a usarlo fuera de tu equipo. Los datos de estudiantes son de prueba.
+Las claves son de ejemplo y las bases solo escuchan en tu propio equipo. Todos los datos de personas son inventados.
 
 ## Sobre el proyecto
 
-Este es un proyecto universitario desarrollado por Ariel Catalán y Miguel Pasten en 2026. Después de la entrega se le incorporaron mejoras.
+Basado en un proyecto universitario en equipo de **Ariel Catalán y Miguel Pasten** (2026). Esta versión se revisó después de la entrega: se corrigieron errores y se añadieron la sincronización y las pruebas de reglas.
 
 ## Licencia
 

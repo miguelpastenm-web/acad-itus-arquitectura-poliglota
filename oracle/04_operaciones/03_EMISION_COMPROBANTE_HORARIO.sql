@@ -29,6 +29,7 @@ DECLARE
         JOIN profesor p    ON s.id_profesor = p.run_profesor
         WHERE i.run_estudiante = p_run
           AND s.periodo_academico = '2026-1'
+          AND i.estado_inscripcion <> 'ANULADA'
         ORDER BY a.sigla_asignatura;
 
     -- Cursor: Bloques horarios de la sección actual

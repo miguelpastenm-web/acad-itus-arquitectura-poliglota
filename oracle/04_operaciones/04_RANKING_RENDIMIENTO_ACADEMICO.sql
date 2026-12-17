@@ -20,6 +20,7 @@ DECLARE
         JOIN estudiante e ON i.run_estudiante = e.run_estudiante
         WHERE i.id_seccion = p_id_seccion
           AND i.nota_final IS NOT NULL
+          AND i.estado_inscripcion <> 'ANULADA'
         ORDER BY i.nota_final DESC;
 
     ex_sin_alumnos EXCEPTION;

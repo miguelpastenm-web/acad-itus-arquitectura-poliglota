@@ -1,6 +1,6 @@
 -- =============================================================================
 -- INSTITUTO TECNOLÓGICO UNIVERSITARIO DE SANTIAGO (ITUS)
--- SCRIPT MAESTRO: DROP + DDL + POBLADO MASIVO EN SQL PURO
+-- SCRIPT MAESTRO: DROP + DDL + POBLADO MASIVO
 -- PERIODO ACADÉMICO: 2026-1
 -- =============================================================================
 
@@ -129,8 +129,11 @@ CREATE TABLE inscripcion (
     CONSTRAINT CK_INS_NOTA CHECK (nota_final IS NULL OR (nota_final BETWEEN 1.0 AND 7.0))
 );
 
+-- Índice sobre la clave foránea: acelera contar inscritos y evita bloqueos de la tabla hija.
+CREATE INDEX ix_inscripcion_seccion ON inscripcion (id_seccion);
+
 -- =============================================================================
--- 2. POBLADO MASIVO EN SQL PURO
+-- 2. POBLADO MASIVO
 -- =============================================================================
 
 -- 2.1 CARRERAS (15 REGISTROS)
@@ -551,94 +554,86 @@ JOIN asignatura a ON a.id_asignatura = gs.id_asig
 JOIN lista_profesores lp ON lp.r_num = gs.idx_prof
 ORDER BY gs.num_sec;
 
--- 2.9 HORARIOS (400 REGISTROS SIN CONFLICTOS DE SALA NI DUPLICADOS)
-INSERT INTO horario (id_seccion, dia_semana, id_bloque)
-WITH secciones_base AS (
-    SELECT LEVEL AS id_sec FROM dual CONNECT BY LEVEL <= 150
-),
-bloque_1 AS (
-    SELECT 
-        id_sec AS id_seccion,
-        (MOD(id_sec, 5) + 1) AS dia_semana,
-        (MOD(id_sec * 3, 8) + 1) AS id_bloque
-    FROM secciones_base
-),
-bloque_2 AS (
-    SELECT 
-        id_sec AS id_seccion,
-        (MOD(id_sec + 2, 5) + 1) AS dia_semana,
-        (MOD(id_sec * 3, 8) + 1) AS id_bloque
-    FROM secciones_base
-),
-bloque_3 AS (
-    SELECT 
-        id_sec AS id_seccion,
-        (MOD(id_sec, 5) + 1) AS dia_semana,
-        (MOD(id_sec * 3 + 1, 8) + 1) AS id_bloque
-    FROM secciones_base
-    WHERE id_sec <= 100
-),
-union_horarios AS (
-    SELECT id_seccion, dia_semana, id_bloque FROM bloque_1
-    UNION ALL
-    SELECT id_seccion, dia_semana, id_bloque FROM bloque_2
-    UNION ALL
-    SELECT id_seccion, dia_semana, id_bloque FROM bloque_3
-)
-SELECT id_seccion, dia_semana, id_bloque
-FROM union_horarios
-ORDER BY id_seccion, dia_semana, id_bloque;
+-- 2.9 HORARIOS (400 REGISTROS)
+-- 3 módulos para las secciones 1 a 100 y 2 para el resto, sin dos clases a la vez
+-- en la misma sala ni para el mismo profesor.
+DECLARE
+    v_puestos NUMBER;
+    v_total   NUMBER;
+    v_modulo  NUMBER;
+    v_dia     NUMBER;
+    v_bloque  NUMBER;
+    v_ocupado NUMBER;
+BEGIN
+    FOR s IN (SELECT id_seccion, id_sala, id_profesor FROM seccion ORDER BY id_seccion) LOOP
+        v_total   := CASE WHEN s.id_seccion <= 100 THEN 3 ELSE 2 END;
+        v_puestos := 0;
+        -- Recorre los 40 módulos de la semana desde un punto distinto en cada sección.
+        FOR k IN 0 .. 39 LOOP
+            EXIT WHEN v_puestos = v_total;
+            v_modulo := MOD(s.id_seccion * 7 + k * 9, 40);
+            v_dia    := TRUNC(v_modulo / 8) + 1;
+            v_bloque := MOD(v_modulo, 8) + 1;
 
--- 2.10 INSCRIPCIONES (4,500 REGISTROS CON NOTAS REALISTAS Y CALIFICACIÓN PARCIAL)
-INSERT INTO inscripcion (run_estudiante, id_seccion, fecha_inscripcion, nota_final)
-WITH estudiantes_ordenados AS (
-    SELECT run_estudiante, ROW_NUMBER() OVER (ORDER BY run_estudiante) AS rn
-    FROM estudiante
-),
-carga_5_asig AS (
-    SELECT 
-        e.run_estudiante,
-        (MOD((e.rn * 7) + (k.slot * 13), 150) + 1) AS id_seccion,
-        TO_DATE('2026-01-10', 'YYYY-MM-DD') + MOD(e.rn + k.slot, 45) AS fecha_inscripcion,
-        e.rn,
-        k.slot
-    FROM estudiantes_ordenados e
-    CROSS JOIN (SELECT LEVEL AS slot FROM dual CONNECT BY LEVEL <= 5) k
-    WHERE e.rn <= 500
-),
-carga_4_asig AS (
-    SELECT 
-        e.run_estudiante,
-        (MOD((e.rn * 7) + (k.slot * 13), 150) + 1) AS id_seccion,
-        TO_DATE('2026-01-10', 'YYYY-MM-DD') + MOD(e.rn + k.slot, 45) AS fecha_inscripcion,
-        e.rn,
-        k.slot
-    FROM estudiantes_ordenados e
-    CROSS JOIN (SELECT LEVEL AS slot FROM dual CONNECT BY LEVEL <= 4) k
-    WHERE e.rn > 500 AND e.rn <= 1000
-),
-total_inscripciones AS (
-    SELECT run_estudiante, id_seccion, fecha_inscripcion, rn, slot FROM carga_5_asig
-    UNION ALL
-    SELECT run_estudiante, id_seccion, fecha_inscripcion, rn, slot FROM carga_4_asig
-),
-inscripciones_con_notas AS (
-    SELECT 
-        ti.run_estudiante,
-        ti.id_seccion,
-        ti.fecha_inscripcion,
-        CASE 
-            WHEN MOD(ti.rn + ti.slot, 10) = 0 THEN NULL
-            ELSE ROUND(3.2 + (MOD(ti.rn * 11 + ti.slot * 7, 36) / 10.0), 1)
-        END AS nota_final
-    FROM total_inscripciones ti
-)
-SELECT 
-    run_estudiante,
-    id_seccion,
-    fecha_inscripcion,
-    nota_final
-FROM inscripciones_con_notas;
+            SELECT COUNT(*) INTO v_ocupado
+            FROM horario h
+            JOIN seccion o ON o.id_seccion = h.id_seccion
+            WHERE h.dia_semana = v_dia AND h.id_bloque = v_bloque
+              AND (o.id_sala = s.id_sala OR o.id_profesor = s.id_profesor);
+
+            IF v_ocupado = 0 THEN
+                INSERT INTO horario (id_seccion, dia_semana, id_bloque)
+                VALUES (s.id_seccion, v_dia, v_bloque);
+                v_puestos := v_puestos + 1;
+            END IF;
+        END LOOP;
+
+        IF v_puestos < v_total THEN
+            RAISE_APPLICATION_ERROR(-20100, 'Sin módulos libres para la sección ' || s.id_seccion);
+        END IF;
+    END LOOP;
+END;
+/
+
+-- 2.10 INSCRIPCIONES (4.500 REGISTROS)
+-- Cada alumno toma 5 ramos (los primeros 500) o 4 (el resto), solo de la malla de su
+-- carrera, en secciones con cupo y sin choques de horario.
+DECLARE
+    v_seccion NUMBER;
+BEGIN
+    FOR e IN (SELECT run_estudiante, id_carrera, ROW_NUMBER() OVER (ORDER BY run_estudiante) AS rn
+              FROM estudiante ORDER BY run_estudiante) LOOP
+        FOR slot IN 1 .. CASE WHEN e.rn <= 500 THEN 5 ELSE 4 END LOOP
+            SELECT id_seccion INTO v_seccion
+            FROM (
+                SELECT s.id_seccion
+                FROM seccion s
+                JOIN sala sa ON sa.id_sala = s.id_sala
+                JOIN malla_curricular m ON m.id_asignatura = s.id_asignatura AND m.id_carrera = e.id_carrera
+                WHERE (SELECT COUNT(*) FROM inscripcion i WHERE i.id_seccion = s.id_seccion)
+                      < LEAST(s.cupos_seccion, sa.capacidad)
+                  AND NOT EXISTS (SELECT 1 FROM inscripcion i JOIN seccion s2 ON s2.id_seccion = i.id_seccion
+                                  WHERE i.run_estudiante = e.run_estudiante AND s2.id_asignatura = s.id_asignatura)
+                  AND NOT EXISTS (SELECT 1 FROM inscripcion i
+                                  JOIN horario h1 ON h1.id_seccion = i.id_seccion
+                                  JOIN horario h2 ON h2.id_seccion = s.id_seccion
+                                       AND h2.dia_semana = h1.dia_semana AND h2.id_bloque = h1.id_bloque
+                                  WHERE i.run_estudiante = e.run_estudiante)
+                ORDER BY (SELECT COUNT(*) FROM inscripcion i WHERE i.id_seccion = s.id_seccion)
+                         / LEAST(s.cupos_seccion, sa.capacidad),
+                         MOD(s.id_seccion * 31 + e.rn * 17, 151)
+            )
+            WHERE ROWNUM = 1;
+
+            INSERT INTO inscripcion (run_estudiante, id_seccion, fecha_inscripcion, nota_final)
+            VALUES (e.run_estudiante, v_seccion,
+                    DATE '2026-01-10' + MOD(e.rn + slot, 45),
+                    CASE WHEN MOD(e.rn + slot, 10) = 0 THEN NULL
+                         ELSE ROUND(3.2 + MOD(e.rn * 11 + slot * 7, 36) / 10, 1) END);
+        END LOOP;
+    END LOOP;
+END;
+/
 
 -- =============================================================================
 -- 3. CONFIRMACIÓN TRANSACCIONAL
