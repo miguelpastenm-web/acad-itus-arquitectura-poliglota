@@ -20,10 +20,7 @@ flowchart LR
 
 ## Documentación
 
-1. [Requerimientos](docs/01_requerimientos.md)
-2. [Modelo de datos y normalización](docs/02_modelo_de_datos.md)
-3. [Arquitectura políglota](docs/03_arquitectura_poliglota.md)
-4. [Errores corregidos, límites y próximos pasos](docs/04_evolucion.md)
+Requerimientos, modelo de datos, arquitectura, límites y versiones: [documentación del proyecto](docs/documentacion.md).
 
 ## Cómo levantarlo
 
