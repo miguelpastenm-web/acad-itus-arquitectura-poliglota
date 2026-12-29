@@ -200,9 +200,4 @@ flowchart LR
 
 ## Versiones
 
-| Versión | Qué es |
-|---|---|
-| [v1.0.0](https://github.com/miguelpastenm-web/acad-itus-arquitectura-poliglota/releases/tag/v1.0.0) | Proyecto universitario en equipo |
-| [v1.1.0](https://github.com/miguelpastenm-web/acad-itus-arquitectura-poliglota/releases/tag/v1.1.0) | Se levanta completo con Docker |
-| [v2.0.0](https://github.com/miguelpastenm-web/acad-itus-arquitectura-poliglota/releases/tag/v2.0.0) | Errores corregidos, reglas resistentes a concurrencia y sincronización de Oracle a MongoDB |
-| [v2.0.1](https://github.com/miguelpastenm-web/acad-itus-arquitectura-poliglota/releases/tag/v2.0.1) | Documentación en un solo archivo |
+El recorrido del proyecto está en la [tabla de versiones del README](../README.md#versiones).

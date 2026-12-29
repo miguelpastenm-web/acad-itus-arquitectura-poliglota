@@ -18,11 +18,16 @@ flowchart LR
 - **MongoDB:** `$jsonSchema`, índices medidos con `explain` y CRUD.
 - **Arquitectura:** sincronización de Oracle a MongoDB, repetible.
 
-## Documentación
+## Tecnologías
 
-Requerimientos, modelo de datos, arquitectura, límites y versiones: [documentación del proyecto](docs/documentacion.md).
+| Tecnología | Uso en el proyecto |
+|---|---|
+| Oracle XE 21c y PL/SQL | Fuente de verdad, reglas de negocio, reportes y auditoría |
+| MongoDB 8 | Copia de lectura con un documento por estudiante |
+| Docker Compose | Levanta las dos bases en local |
+| Bash | Automatiza la carga, la sincronización y las pruebas |
 
-## Cómo levantarlo
+## Cómo ejecutarlo
 
 Requiere Docker con Compose.
 
@@ -42,9 +47,27 @@ oracle/pruebas/concurrencia.sh
 
 Las claves son de ejemplo y las bases solo escuchan en tu propio equipo. Todos los datos de personas son inventados.
 
-## Sobre el proyecto
+## Documentación
+
+Requerimientos, modelo de datos, arquitectura y límites: [documentación del proyecto](docs/documentacion.md).
+
+## Equipo
 
 Basado en un proyecto universitario en equipo de **Ariel Catalán y Miguel Pasten** (2026). Esta versión se revisó después de la entrega: se corrigieron errores y se añadieron la sincronización y las pruebas de reglas.
+
+## Versiones
+
+| Versión | Qué es |
+|---|---|
+| [v1.0.0](https://github.com/miguelpastenm-web/acad-itus-arquitectura-poliglota/releases/tag/v1.0.0) | Proyecto universitario en equipo |
+| [v1.1.0](https://github.com/miguelpastenm-web/acad-itus-arquitectura-poliglota/releases/tag/v1.1.0) | Se levanta completo con Docker |
+| [v2.0.0](https://github.com/miguelpastenm-web/acad-itus-arquitectura-poliglota/releases/tag/v2.0.0) | Errores corregidos, reglas resistentes a concurrencia y sincronización de Oracle a MongoDB |
+| [v2.0.1](https://github.com/miguelpastenm-web/acad-itus-arquitectura-poliglota/releases/tag/v2.0.1) | Documentación en un solo archivo |
+| [v2.0.2](https://github.com/miguelpastenm-web/acad-itus-arquitectura-poliglota/releases/tag/v2.0.2) | README con equipo, tecnologías y versiones |
+
+## Próximo paso
+
+Sincronización por eventos: que MongoDB se actualice poco después de cada cambio en Oracle. Está planificada, todavía no implementada.
 
 ## Licencia
 
